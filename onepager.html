@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenRouter Fusion API 徹底解説 — 1枚まとめ（Fable級を約半額で出す合議型AI）</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ===== セマンティックトークン（テーマはこの :root 値だけ差し替え）===== */
+    :root{
+    --brand:#D9774F; --brand-deep:#C15640; --brand-soft:rgba(217,119,79,.12); --brand-line:rgba(217,119,79,.30);
+    --accent:#D9774F; --accent-deep:#B24E33; --accent-soft:rgba(217,119,79,.16);
+    --bg:#F1ECE3; --paper:#FBF8F2; --ink:#2A2620; --ink-mid:#6E6557; --ink-sub:#A39A8B; --line:#E4D9C7;
+    --head:'M PLUS Rounded 1c';
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--ink);font-family:'Noto Sans JP',-apple-system,'Hiragino Sans','Yu Gothic',sans-serif;line-height:1.7;}
+  .doc{max-width:880px;margin:0 auto;background:var(--paper);box-shadow:0 0 60px rgba(0,0,0,.10);overflow:hidden;}
+  .draft-tag{background:var(--brand-deep);color:#fff;font-size:12px;font-weight:700;text-align:center;padding:7px;letter-spacing:.4px;}
+  /* hero */
+  .hero{position:relative;background:linear-gradient(160deg,var(--brand-soft) 0%,var(--bg) 70%);padding:50px 52px 44px;border-bottom:3px solid var(--brand-line);overflow:hidden;}
+  .hero .coin{position:absolute;width:160px;height:160px;border-radius:50%;background:var(--accent);opacity:.15;top:-52px;right:-36px;}
+  .hero .chan{display:inline-flex;align-items:center;gap:12px;margin-bottom:18px;}
+  .hero .chan img{width:50px;height:50px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.16);}
+  .hero .chan b{font-family:var(--head);font-weight:900;color:var(--brand-deep);font-size:17px;}
+  .hero .chan b small{display:block;font-size:11px;color:var(--ink-mid);font-weight:500;letter-spacing:.4px;}
+  .eyebrow{font-family:var(--head);font-weight:900;color:var(--brand-deep);letter-spacing:2px;font-size:13px;display:inline-flex;align-items:center;gap:9px;margin-bottom:12px;}
+  .eyebrow::before{content:'▸';background:var(--accent);color:var(--ink);border-radius:50%;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;}
+  h1{font-family:var(--head);font-weight:900;font-size:40px;line-height:1.25;color:var(--ink);}
+  h1 .hl{color:var(--brand-deep);}
+  .hero p.sub{font-size:18px;color:var(--ink-mid);font-weight:700;margin-top:14px;max-width:660px;}
+  .meta{margin-top:20px;display:flex;gap:9px;flex-wrap:wrap;}
+  .meta span{background:var(--paper);border:1.5px solid var(--line);border-radius:999px;padding:6px 15px;font-size:13px;font-weight:700;color:var(--ink-mid);}
+  .meta span.k{background:var(--accent-soft);border-color:var(--accent);color:var(--ink);}
+  /* toc */
+  .tocbar{background:var(--brand-soft);border-bottom:1px solid var(--line);padding:16px 52px;display:flex;flex-wrap:wrap;gap:8px;}
+  .tocbar a{font-size:13px;font-weight:700;color:var(--brand-deep);text-decoration:none;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:5px 13px;}
+  .tocbar a:hover{border-color:var(--brand);}
+  /* section */
+  section{padding:40px 52px;border-bottom:1px solid var(--line);}
+  .sec-h{display:flex;align-items:center;gap:13px;margin-bottom:22px;}
+  .sec-h .no{flex-shrink:0;width:38px;height:38px;border-radius:50%;background:var(--accent);color:var(--ink);font-family:var(--head);font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 var(--accent-deep);}
+  .sec-h h2{font-family:var(--head);font-weight:900;font-size:25px;color:var(--ink);}
+  p.body{font-size:16px;color:var(--ink);margin-bottom:12px;}
+  p.note{font-size:13px;color:var(--ink-mid);} .hl{color:var(--brand-deep);font-weight:700;} .hl-a{color:var(--accent-deep);font-weight:700;}
+  .lead{font-size:17px;color:var(--ink-mid);font-weight:700;}
+  /* TL;DR */
+  .tldr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:13px;}
+  .tldr .t{background:var(--bg);border:1.5px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:16px 15px;}
+  .tldr .t .k{font-family:var(--head);font-weight:900;color:var(--ink);font-size:13px;margin-bottom:6px;}
+  .tldr .t p{font-size:14px;font-weight:700;color:var(--ink);line-height:1.5;}
+  /* lists */
+  .bullets{list-style:none;} .bullets li{font-size:16px;font-weight:700;color:var(--ink);padding:10px 0 10px 30px;position:relative;border-bottom:1px solid var(--line);}
+  .bullets li::before{content:'';position:absolute;left:2px;top:50%;transform:translateY(-50%);width:11px;height:11px;border-radius:50%;background:var(--accent);}
+  .checks{list-style:none;} .checks li{font-size:15px;color:var(--ink);padding:7px 0 7px 26px;position:relative;}
+  .checks li::before{content:'✔';position:absolute;left:2px;color:var(--brand);font-weight:900;}
+  /* 2-col */
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:center;}
+  .imgbox{border:2px dashed var(--brand-line);border-radius:12px;background:var(--brand-soft);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--brand-deep);font-weight:700;text-align:center;padding:18px;min-height:170px;}
+  .imgbox .ic{font-size:28px;margin-bottom:6px;} .imgbox small{display:block;color:var(--ink-mid);font-weight:500;font-size:11.5px;margin-top:4px;}
+  /* 図解: パネル合議ダイアグラム */
+  .diagram{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:18px;min-height:170px;}
+  .dgram-q{background:var(--ink);color:#fff;font-family:var(--head);font-weight:900;font-size:13px;border-radius:9px;padding:8px 14px;}
+  .dgram-line{width:2px;height:12px;background:var(--brand-line);}
+  .dgram-panel{display:flex;gap:8px;}
+  .dgram-panel .m{background:var(--paper);border:1.5px solid var(--brand);border-radius:9px;padding:7px 10px;font-size:12px;font-weight:700;color:var(--brand-deep);}
+  .dgram-judge{background:var(--accent-soft);border:2px solid var(--accent-deep);color:var(--accent-deep);font-family:var(--head);font-weight:900;font-size:12px;border-radius:9px;padding:8px 14px;text-align:center;}
+  .dgram-out{background:var(--brand);color:#fff;font-family:var(--head);font-weight:900;font-size:13px;border-radius:9px;padding:8px 16px;}
+  /* flow */
+  .flow{display:flex;align-items:stretch;gap:0;}
+  .flow .step{flex:1;background:var(--bg);border:1.5px solid var(--line);border-top:4px solid var(--brand);border-radius:10px;padding:13px 9px;text-align:center;}
+  .flow .step .t{font-family:var(--head);font-weight:900;font-size:14px;color:var(--ink);margin-bottom:4px;}
+  .flow .step .d{font-size:11px;color:var(--ink-mid);line-height:1.4;}
+  .flow .arrow{display:flex;align-items:center;color:var(--accent);font-size:20px;font-weight:900;padding:0 4px;}
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;}
+  .stat{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:18px;text-align:center;}
+  .stat .n{font-family:var(--head);font-size:36px;font-weight:900;color:var(--brand-deep);line-height:1;} .stat .n small{font-size:16px;}
+  .stat .u{font-size:12px;color:var(--ink-sub);margin-top:4px;} .stat .l{font-size:13px;font-weight:700;color:var(--ink);margin-top:6px;}
+  /* cards */
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;}
+  .cards .c{background:var(--bg);border:1.5px solid var(--line);border-radius:13px;padding:18px 15px;text-align:center;}
+  .cards .c.accent{border-color:var(--brand);border-width:2px;background:var(--paper);}
+  .cards .c .pin{width:38px;height:38px;border-radius:50%;background:var(--accent);color:var(--ink);font-family:var(--head);font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;box-shadow:0 2px 0 var(--accent-deep);}
+  .cards .c h3{font-family:var(--head);font-weight:900;font-size:16px;color:var(--ink);margin-bottom:6px;} .cards .c p{font-size:13px;color:var(--ink-mid);line-height:1.55;}
+  .cards .c .mark{font-size:11px;font-weight:700;color:var(--brand-deep);margin-top:7px;}
+  /* before/after */
+  .ba{display:flex;align-items:stretch;gap:14px;}
+  .ba .panel{flex:1;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:18px;}
+  .ba .panel.after{border-color:var(--brand);border-width:2px;background:var(--paper);}
+  .ba .panel .tag{font-family:var(--head);font-weight:900;font-size:12px;border-radius:999px;padding:3px 11px;display:inline-block;margin-bottom:9px;}
+  .ba .panel.before .tag{background:var(--line);color:var(--ink-mid);} .ba .panel.after .tag{background:var(--brand);color:#fff;}
+  .ba .panel ul{list-style:none;} .ba .panel li{font-size:14px;color:var(--ink);padding:5px 0 5px 20px;position:relative;}
+  .ba .panel.before li::before{content:'×';position:absolute;left:0;color:var(--ink-sub);font-weight:900;}
+  .ba .panel.after li::before{content:'○';position:absolute;left:0;color:var(--brand);font-weight:900;}
+  .ba .mid{display:flex;align-items:center;color:var(--accent);font-size:26px;font-weight:900;}
+  /* table */
+  table.cmp{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:14px;}
+  table.cmp th,table.cmp td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);}
+  table.cmp thead th{background:var(--ink);color:#fff;font-family:var(--head);font-weight:700;}
+  table.cmp thead th:first-child{background:var(--brand-deep);}
+  table.cmp tbody tr:last-child td{border-bottom:none;} table.cmp td:first-child{font-weight:700;}
+  table.cmp .yes{color:var(--brand-deep);font-weight:900;} table.cmp .no{color:var(--ink-sub);}
+  /* price */
+  .price{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;}
+  .price .p{background:var(--bg);border:1.5px solid var(--line);border-radius:13px;padding:18px 15px;text-align:center;}
+  .price .p.best{border:2px solid var(--accent);position:relative;background:var(--paper);}
+  .price .p.best::before{content:'目安';position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--accent);color:var(--ink);font-family:var(--head);font-weight:900;font-size:11px;border-radius:999px;padding:2px 12px;}
+  .price .p .name{font-family:var(--head);font-weight:900;font-size:15px;color:var(--ink);}
+  .price .p .amt{font-family:var(--head);font-size:28px;font-weight:900;color:var(--brand-deep);margin:6px 0;} .price .p .amt small{font-size:12px;color:var(--ink-sub);}
+  .price .p ul{list-style:none;text-align:left;margin-top:8px;} .price .p li{font-size:12px;color:var(--ink-mid);padding:4px 0 4px 18px;position:relative;}
+  .price .p li::before{content:'✔';position:absolute;left:0;color:var(--brand);}
+  /* feature grid */
+  .feat{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;}
+  .feat .f{background:var(--bg);border:1.5px solid var(--line);border-radius:11px;padding:13px;text-align:center;}
+  .feat .f .ic{width:34px;height:34px;border-radius:9px;background:var(--brand-soft);color:var(--brand-deep);font-family:var(--head);font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto 7px;}
+  .feat .f b{font-size:13px;color:var(--ink);display:block;} .feat .f span{font-size:11px;color:var(--ink-mid);}
+  /* map */
+  .map{list-style:none;} .map li{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600;color:var(--ink);padding:11px 14px;margin-bottom:9px;background:var(--bg);border:1.5px solid var(--line);border-left:4px solid var(--brand);border-radius:11px;}
+  .map li .q{flex:1;} .map li .ar{color:var(--accent);font-weight:900;} .map li .a{flex:1.3;color:var(--brand-deep);font-weight:700;}
+  /* steps */
+  .steps{list-style:none;} .steps li{font-size:15px;font-weight:600;color:var(--ink);padding:11px 14px 11px 50px;position:relative;margin-bottom:9px;background:var(--bg);border:1.5px solid var(--line);border-left:4px solid var(--brand);border-radius:11px;}
+  .steps li .n{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:27px;height:27px;background:var(--accent);color:var(--ink);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--head);font-weight:900;font-size:13px;box-shadow:0 2px 0 var(--accent-deep);}
+  /* prompt */
+  .prompt{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:var(--ink);color:#ECECEA;border-radius:10px;padding:14px 16px;line-height:1.65;margin-top:10px;}
+  .prompt .c{color:var(--accent);} .prompt .cm{color:var(--ink-sub);}
+  /* cycle */
+  .cycle{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;}
+  .cycle .node{width:120px;height:120px;border-radius:50%;background:var(--brand-soft);border:2px solid var(--brand);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px;}
+  .cycle .node b{font-family:var(--head);font-size:14px;color:var(--brand-deep);} .cycle .node span{font-size:10.5px;color:var(--ink-mid);}
+  .cycle .ar{color:var(--accent);font-size:22px;font-weight:900;}
+  /* faq */
+  .faq .qa{background:var(--bg);border:1.5px solid var(--line);border-radius:11px;padding:13px 16px;margin-bottom:9px;}
+  .faq .qa .q{font-family:var(--head);font-weight:900;font-size:15px;color:var(--brand-deep);} .faq .qa .q::before{content:'Q. ';color:var(--accent-deep);}
+  .faq .qa .a{font-size:14px;color:var(--ink-mid);margin-top:4px;} .faq .qa .a::before{content:'A. ';color:var(--ink);font-weight:700;}
+  /* timeline */
+  .timeline .row{display:flex;gap:14px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line);}
+  .timeline .tbadge{flex-shrink:0;background:var(--brand);color:#fff;font-family:var(--head);font-weight:900;border-radius:7px;padding:5px 12px;font-size:13px;min-width:84px;text-align:center;}
+  .timeline .row b{font-family:var(--head);font-size:15px;color:var(--ink);} .timeline .row p{font-size:13px;color:var(--ink-mid);margin-top:2px;}
+  /* note box */
+  .box{background:var(--accent-soft);border:1.5px solid var(--accent);border-radius:12px;padding:18px 20px;}
+  .box h3{font-family:var(--head);font-weight:900;color:var(--accent-deep);font-size:16px;margin-bottom:8px;}
+  .box ul{margin-left:18px;font-size:14px;color:var(--ink);} .box li{margin-bottom:5px;}
+  /* footer */
+  footer{background:var(--ink);color:#EBEBE7;padding:36px 52px;}
+  footer .frow{display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;}
+  footer .lg{display:flex;align-items:center;gap:11px;} footer .lg img{width:44px;height:44px;border-radius:50%;}
+  footer .lg b{font-family:var(--head);font-weight:900;color:#fff;font-size:15px;} footer .lg b small{display:block;font-size:11px;color:#9C9C96;font-weight:500;}
+  footer .cta{background:var(--accent);color:var(--ink);border-radius:999px;padding:11px 24px;font-family:var(--head);font-weight:900;font-size:14px;text-decoration:none;display:inline-flex;align-items:center;gap:7px;}
+  footer .src{font-size:12px;color:#9C9C96;margin-top:16px;line-height:1.8;} footer .src a{color:var(--accent);text-decoration:none;}
+  .secsub{font-family:var(--head);font-weight:900;font-size:15px;color:var(--ink);margin:18px 0 10px;}
+</style>
+</head>
+<body>
+
+<div class="doc">
+
+  <div class="hero">
+    <span class="coin"></span>
+    <div class="chan"><img src="assets/claudecode-dog.jpg" alt="ClaudeCodeチャンネル"><b>ClaudeCodeチャンネル<small>Claude Code を学ぶ</small></b></div>
+    <div class="eyebrow">ONE-PAGE GUIDE</div>
+    <h1><span class="hl">OpenRouter Fusion API</span> 徹底解説<br>1ページでわかる“合議型AI”</h1>
+    <p class="sub">1回の質問を複数モデルに投げ、審査役が合議して1つの答えにまとめる新機能。導入・Skills・最適な組み合わせまで、この1ページに凝縮。</p>
+    <div class="meta"><span class="k">2026年版</span><span>初心者向け</span><span>所要10分</span><span>図解・比較表つき</span><span>確度マーク付き</span></div>
+  </div>
+
+  <div class="tocbar">
+    <a href="#s1">① とは／全体像</a><a href="#s2">② なぜ今</a><a href="#s3">③ 3本柱</a><a href="#s4">④ 比較・ベンチ</a>
+    <a href="#s5">⑤ 料金・機能</a><a href="#s6">⑥ 導入・使い方</a><a href="#s7">⑦ Skills・組み合わせ</a><a href="#s8">⑧ FAQ・向き不向き</a>
+  </div>
+
+  <!-- TL;DR -->
+  <section>
+    <div class="sec-h"><div class="no">!</div><h2>まず3行で</h2></div>
+    <div class="tldr">
+      <div class="t"><div class="k">POINT 1</div><p>複数AIに同時に投げ、審査役が合議して1つの答えにまとめる ✅</p></div>
+      <div class="t"><div class="k">POINT 2</div><p>合議は単体超え。安いモデル3枚でも“約半額”で近フロンティア 🔶</p></div>
+      <div class="t"><div class="k">POINT 3</div><p>使い方は model を openrouter/fusion にするだけ ✅</p></div>
+    </div>
+    <div class="secsub">こんな悩み、ありませんか？</div>
+    <ul class="bullets"><li>頼みの“最強モデル”が終わると聞いて次が不安</li><li>1モデルだと答えの偏り・抜け漏れが心配</li><li>最高級モデルは高くて毎回は使えない</li></ul>
+  </section>
+
+  <!-- 1 とは + 全体像 -->
+  <section id="s1">
+    <div class="sec-h"><div class="no">1</div><h2>Fusion とは？／全体像</h2></div>
+    <div class="row2">
+      <div><p class="body">Fusion は、ひとことで言うと <span class="hl">「複数のAIに同時に相談して、まとめ役が1つの答えにする」</span>仕組み。会議でいえば「1人に聞く」より「3人に聞いて議事録を取る」イメージです。一致点・対立点・盲点まで整理してから結論を書きます。✅</p>
+        <p class="note">パネル各モデルはWeb検索/取得を有効にして並列で回答 ✅</p></div>
+      <div class="diagram">
+        <div class="dgram-q">あなたの質問</div>
+        <div class="dgram-line"></div>
+        <div class="dgram-panel"><div class="m">モデルA</div><div class="m">モデルB</div><div class="m">モデルC</div></div>
+        <div class="dgram-line"></div>
+        <div class="dgram-judge">審査役(judge)が比較<br>一致/矛盾/盲点</div>
+        <div class="dgram-line"></div>
+        <div class="dgram-out">1つの最終回答</div>
+      </div>
+    </div>
+    <div class="secsub">処理の流れ</div>
+    <div class="flow">
+      <div class="step"><div class="t">① 判断</div><div class="d">合議が要るか自動判断</div></div><div class="arrow">→</div>
+      <div class="step"><div class="t">② パネル並列</div><div class="d">1〜8枚が同時回答</div></div><div class="arrow">→</div>
+      <div class="step"><div class="t">③ 審査</div><div class="d">judgeがJSONで整理</div></div><div class="arrow">→</div>
+      <div class="step"><div class="t">④ 最終回答</div><div class="d">分析を踏まえ執筆</div></div>
+    </div>
+    <p class="note" style="margin-top:10px;">審査役は答えを“混ぜる”のでなく“比較”する ✅</p>
+  </section>
+
+  <!-- 2 なぜ今 -->
+  <section id="s2">
+    <div class="sec-h"><div class="no">2</div><h2>なぜ今 “合議” なのか</h2></div>
+    <div class="stats">
+      <div class="stat"><div class="n">69.0<small>%</small></div><div class="u">Fable5+GPT5.5 のDRACO 🔶</div><div class="l">単体Fable5(65.3%)超え</div></div>
+      <div class="stat"><div class="n">約半<small>額</small></div><div class="u">Budgetパネル 🔶</div><div class="l">近フロンティアを安く</div></div>
+      <div class="stat"><div class="n">Web<small>内蔵</small></div><div class="u">検索/取得 ✅</div><div class="l">最新リサーチに強い</div></div>
+    </div>
+    <p class="note" style="margin-top:10px;">🔶 ベンチは公開値（外部記事経由）。背景：「最強1モデルに頼る」路線の代替として注目。最終確認は公式で</p>
+  </section>
+
+  <!-- 3 3本柱 -->
+  <section id="s3">
+    <div class="sec-h"><div class="no">3</div><h2>何がすごいのか（3本柱）</h2></div>
+    <div class="cards">
+      <div class="c"><div class="pin">1</div><h3>合議で底上げ</h3><p>賢さをモデル選びでなく“統合”で。同じモデル2枚でも伸びる。</p><p class="mark">🔶 ベンチ確認</p></div>
+      <div class="c accent"><div class="pin">2</div><h3>約半額で近フロンティア</h3><p>安いモデル中心でも高精度。コスパで賢さを取りに行ける。</p><p class="mark">🔶 ベンチ確認</p></div>
+      <div class="c"><div class="pin">3</div><h3>Web検索が内蔵</h3><p>パネル各モデルが検索/取得しながら回答。調査に強い。</p><p class="mark">✅ 公式確認済み</p></div>
+    </div>
+    <div class="secsub">単体モデル → Fusion（合議）</div>
+    <div class="ba">
+      <div class="panel before"><span class="tag">単体モデル</span><ul><li>1視点に依存・偏りやすい</li><li>抜け漏れに気づきにくい</li><li>最高精度は高級モデル頼み</li></ul></div>
+      <div class="mid">→</div>
+      <div class="panel after"><span class="tag">Fusion（合議）</span><ul><li>一致/矛盾/盲点を可視化</li><li>安いモデルでも底上げ</li><li>最終確認に強い</li></ul></div>
+    </div>
+  </section>
+
+  <!-- 4 比較・ベンチ -->
+  <section id="s4">
+    <div class="sec-h"><div class="no">4</div><h2>単体との違い・ベンチ</h2></div>
+    <div class="secsub">単体モデルとの違い</div>
+    <table class="cmp"><thead><tr><th>観点</th><th>Fusion（合議）</th><th>単体モデル</th></tr></thead>
+      <tbody><tr><td>視点の数</td><td class="yes">複数（1〜8枚）</td><td class="no">1つ</td></tr>
+      <tr><td>抜け漏れ対策</td><td class="yes">盲点を明示</td><td class="no">気づきにくい</td></tr>
+      <tr><td>コスト</td><td class="no">人数分（足し算）</td><td class="yes">1回分</td></tr>
+      <tr><td>速さ</td><td class="no">やや遅い</td><td class="yes">速い</td></tr></tbody></table>
+    <div class="secsub">ベンチ（DRACO）🔶</div>
+    <table class="cmp"><thead><tr><th>構成</th><th>DRACO</th><th>種別</th></tr></thead>
+      <tbody><tr><td>Fable5 + GPT-5.5</td><td class="yes">69.0%</td><td>合議</td></tr>
+      <tr><td>Budget 3枚（安い）</td><td class="yes">64.7%</td><td>約半額</td></tr>
+      <tr><td>Fable5（単体）</td><td>65.3%</td><td>単体</td></tr>
+      <tr><td>Opus4.8（単体）</td><td class="no">58.8%</td><td>単体</td></tr></tbody></table>
+    <p class="note">🔶 公開値（外部記事経由）。特定ベンチの結果＝自分のタスクで再現とは限らない</p>
+  </section>
+
+  <!-- 5 料金・機能 -->
+  <section id="s5">
+    <div class="sec-h"><div class="no">5</div><h2>料金とできること</h2></div>
+    <p class="body">料金の基本は <span class="hl">「1リクエスト＝裏で走った推論の合計」</span>。単体のように1回分では課金されません。✅</p>
+    <div class="price">
+      <div class="p"><div class="name">単体モデル</div><div class="amt">×1<small>基準</small></div><ul><li>1回分の課金</li><li>軽い処理向け</li></ul></div>
+      <div class="p best"><div class="name">Fusion 3枚</div><div class="amt">×4〜5<small>目安</small></div><ul><li>公式ドキュメントの目安 ✅</li><li>枚数にほぼ比例</li></ul></div>
+      <div class="p"><div class="name">Budget</div><div class="amt">約半額<small>※高級比</small></div><ul><li>安いモデル中心 🔶</li><li>量をこなす用途</li></ul></div>
+    </div>
+    <p class="note" style="margin-top:8px;">※ 外部記事は「Quality構成で約3倍」とする記述も 🔶。実額は自分の構成で実測を</p>
+    <div class="secsub">できること一覧</div>
+    <div class="feat">
+      <div class="f"><div class="ic">合</div><b>複数モデル合議</b><span>1〜8枚 ✅</span></div><div class="f"><div class="ic">審</div><b>審査役の指定</b><span>judge上書き ✅</span></div>
+      <div class="f"><div class="ic">検</div><b>Web検索/取得</b><span>全員に内蔵 ✅</span></div><div class="f"><div class="ic">整</div><b>構造化分析</b><span>一致/矛盾JSON ✅</span></div>
+      <div class="f"><div class="ic">設</div><b>プリセット</b><span>high/budget ✅</span></div><div class="f"><div class="ic">制</div><b>ツール回数</b><span>1〜16(既定8) ✅</span></div>
+      <div class="f"><div class="ic">自</div><b>自動起動</b><span>必要時だけ ✅</span></div><div class="f"><div class="ic">守</div><b>再帰禁止</b><span>入れ子防止 ✅</span></div>
+    </div>
+  </section>
+
+  <!-- 6 導入・使い方 -->
+  <section id="s6">
+    <div class="sec-h"><div class="no">6</div><h2>導入・使い方（初心者基準）</h2></div>
+    <div class="flow">
+      <div class="step"><div class="t">① 登録</div><div class="d">OpenRouter</div></div><div class="arrow">→</div>
+      <div class="step"><div class="t">② キー作成</div><div class="d">Keys→Create</div></div><div class="arrow">→</div>
+      <div class="step"><div class="t">③ model変更</div><div class="d">openrouter/fusion</div></div><div class="arrow">→</div>
+      <div class="step"><div class="t">④ 投げる</div><div class="d">plugins:fusion</div></div>
+    </div>
+    <div class="secsub">こんな悩み → こう頼むだけ</div>
+    <ul class="map">
+      <li><span class="q">「調べ物の抜け漏れが怖い」</span><span class="ar">→</span><span class="a">「一致点と割れた点を分けて整理して」</span></li>
+      <li><span class="q">「技術選定で迷う」</span><span class="ar">→</span><span class="a">「AとBを3観点で比較、反対意見も」</span></li>
+      <li><span class="q">「自分の案の穴を知りたい」</span><span class="ar">→</span><span class="a">「複数視点で盲点を洗い出して」</span></li>
+    </ul>
+    <div class="secsub">最小コード（curl）</div>
+    <div class="prompt"><span class="cm"># model を変えて plugins に fusion を足すだけ ✅</span><br>curl https://openrouter.ai/api/v1/chat/completions \<br>&nbsp;&nbsp;-H <span class="c">"Authorization: Bearer $OPENROUTER_API_KEY"</span> \<br>&nbsp;&nbsp;-d '{ <span class="c">"model":"openrouter/fusion"</span>, "messages":[...],<br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="c">"plugins":[{"id":"fusion"}]</span> }'</div>
+    <div class="secsub">AIに渡せば設定を代行</div>
+    <ul class="steps">
+      <li><span class="n">1</span>「OpenAI互換／base_url＝/api/v1」と前提を伝える</li>
+      <li><span class="n">2</span>「鍵は環境変数 OPENROUTER_API_KEY、直書き禁止」</li>
+      <li><span class="n">3</span>「model＝openrouter/fusion、plugins に fusion」</li>
+      <li><span class="n">4</span>「.env.example / .gitignore / 薄いクライアント関数 / 最小サンプルを作って」</li>
+    </ul>
+  </section>
+
+  <!-- 7 Skills・組み合わせ -->
+  <section id="s7">
+    <div class="sec-h"><div class="no">7</div><h2>Skills集・組み合わせ集</h2></div>
+    <div class="secsub">用途別 Skills（こう頼むだけ）</div>
+    <table class="cmp"><thead><tr><th>悩み</th><th>こう頼む</th><th>理由</th></tr></thead>
+      <tbody><tr><td>抜け漏れ防止</td><td class="yes">一致/割れ/盲点で整理して</td><td>consensus等を返す ✅</td></tr>
+      <tr><td>技術選定</td><td class="yes">3観点で比較・両論併記</td><td>比較対照が本命 ✅</td></tr>
+      <tr><td>原稿の穴つぶし</td><td class="yes">複数視点でレビュー＋裏取り</td><td>全員がWeb検索 ✅</td></tr>
+      <tr><td>最終確認</td><td class="yes">反対根拠を出してから判断</td><td>高リスク判断向き ✅</td></tr></tbody></table>
+    <div class="secsub">組み合わせ① プリセット</div>
+    <table class="cmp"><thead><tr><th>プリセット</th><th>性格</th><th>用途</th></tr></thead>
+      <tbody><tr><td>general-high</td><td class="yes">全方位で最強クラス</td><td>正確さ最優先 ✅</td></tr>
+      <tr><td>general-budget</td><td>安いパネル＋まとめ役</td><td>コスパ重視 ✅</td></tr>
+      <tr><td>（省略時）</td><td>Quality3枚が既定</td><td>Opus/GPT/Gemini Pro ✅</td></tr></tbody></table>
+    <div class="secsub">組み合わせ② 設計原則</div>
+    <div class="cycle">
+      <div class="node"><b>① 正確さ要</b><span>枚数↑/強モデル ✅</span></div><span class="ar">→</span>
+      <div class="node"><b>② 量こなす</b><span>Budget 🔶</span></div><span class="ar">→</span>
+      <div class="node"><b>③ まず試す</b><span>同モデル2枚でも 🔶</span></div><span class="ar">↻</span>
+      <div class="node"><b>④ 実測</b><span>コスト確認</span></div>
+    </div>
+    <p class="note" style="margin-top:10px;">⚠️ 用途別（コード/翻訳/リサーチ）の具体パネルは本資料の提案＝要検証</p>
+  </section>
+
+  <!-- 8 FAQ・向き不向き -->
+  <section id="s8">
+    <div class="sec-h"><div class="no">8</div><h2>FAQ・向き不向き</h2></div>
+    <div class="faq">
+      <div class="qa"><div class="q">既存コードを大きく変える？</div><div class="a">いいえ。model を変え plugins を足すだけ ✅</div></div>
+      <div class="qa"><div class="q">どのモデルを選べばいい？</div><div class="a">迷ったら preset（high/budget）に任せればOK ✅</div></div>
+      <div class="qa"><div class="q">毎回合議させると高くない？</div><div class="a">人数分かかる。重要な仕事に絞り軽い処理は単体で 🔶</div></div>
+    </div>
+    <div class="secsub">向いている／注意したい場面</div>
+    <div class="ba">
+      <div class="panel after"><span class="tag">向いている</span><ul><li>調査・DD・要約の正確さ重視</li><li>技術/法務の比較・最終確認</li><li>間違いのコストが高い判断</li></ul></div>
+      <div class="mid">／</div>
+      <div class="panel before"><span class="tag">注意</span><ul><li>コストが人数分（軽い処理は単体）</li><li>単体より待ち時間が長め</li><li>ベンチ＝自分のタスクでない・要実測</li></ul></div>
+    </div>
+    <div class="secsub">これからの流れ</div>
+    <div class="timeline">
+      <div class="row"><span class="tbadge">3月末</span><div><b>公開プレビュー</b><p>先行公開 🔶（日付は要確認）</p></div></div>
+      <div class="row"><span class="tbadge">6月</span><div><b>一般提供</b><p>2026年6月中旬とされる 🔶</p></div></div>
+      <div class="row"><span class="tbadge">今</span><div><b>まず小さく試す</b><p>preset で1問投げて感覚をつかむ</p></div></div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="frow">
+      <div class="lg"><img src="assets/claudecode-dog.jpg" alt="ClaudeCodeチャンネル"><b>ClaudeCodeチャンネル<small>Claude Code を学ぶ</small></b></div>
+      <a class="cta" href="https://github.com/fuuuuuuma/openrouter-fusion-api-guide-cc-ja">GitHubで全文を読む →</a>
+    </div>
+    <p class="src">出典：公式 <a href="https://openrouter.ai/fusion">openrouter.ai/fusion</a> ／ X 告知 <a href="https://x.com/OpenRouter/status/2065856853989270011">@OpenRouter</a><br>
+      ※ 本資料は非公式まとめ（確度マーク ✅公式 / 🔶一次情報あり・流動的 / ⚠️未確認）。全文・スライドは概要欄／GitHubから。</p>
+  </footer>
+</div>
+</body>
+</html>
